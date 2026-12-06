@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Start Sheet — Week 13 Fantasy Football Starts</title>
-  <meta name="description" content="Who to start and who to sit in fantasy football this week, by position." />
+  <meta name="description" content="Who to start and sit in fantasy football this week, plus rest-of-season ratings for waiver wire pickups." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Ccircle cx=%2210%22 cy=%2210%22 r=%2210%22 fill=%22%231c6b3c%22/%3E%3Crect x=%225%22 y=%229%22 width=%2210%22 height=%222%22 fill=%22%23f2efe6%22/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 8 8%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%231c6b3c%22 d=%22M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23f2efe6%22 d=%22M2 3h4v2H2z%22/%3E%3C/svg%3E" />
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
@@ -21,6 +21,12 @@
         <span class="brand__mark" aria-hidden="true"></span>
         <span class="brand__name">Start Sheet</span>
       </div>
+      <nav class="menu" aria-label="Sections">
+        <a href="#" class="menu__btn" :aria-current="view === 'board' ? 'page' : null"
+          @click.prevent="setView('board')">Start / Sit</a>
+        <a href="#waivers" class="menu__btn" :aria-current="view === 'waivers' ? 'page' : null"
+          @click.prevent="setView('waivers')">Waivers</a>
+      </nav>
       <p class="masthead__meta">
         <span x-text="`${week.season} season`"></span>
         <span aria-hidden="true">·</span>
@@ -30,110 +36,246 @@
   </header>
 
   <main>
-    <section class="hero wrap">
-      <p class="hero__kicker" x-text="`Week ${week.number}`"></p>
-      <h1 class="hero__title">Who to start this week</h1>
-      <p class="hero__lede">
-        The players fantasy analysts agree on this week, organized by position and confidence.
-        Lock in the top tier, use the lower tiers to fill flex spots, and avoid the sits.
-      </p>
+    <!-- ================= START / SIT ================= -->
+    <div x-show="view === 'board'">
+      <section class="hero">
+        <div class="wrap">
+          <p class="hero__kicker" x-text="`Week ${week.number}`"></p>
+          <h1 class="hero__title">Who to start this week</h1>
+          <p class="hero__lede">
+            The players fantasy analysts agree on this week, organized by position and confidence.
+            Lock in the top tier, use the lower tiers to fill flex spots, and avoid the sits.
+          </p>
 
-      <ol class="podium" aria-label="Top starts at each position">
-        <template x-for="p in podium" :key="p.name">
-          <li class="podium__item">
-            <span class="podium__pos" x-text="p.pos"></span>
-            <span class="podium__name" x-text="p.name"></span>
-            <span class="podium__match" x-text="matchLabel(p)"></span>
-          </li>
-        </template>
-      </ol>
-    </section>
-
-    <section class="board wrap" aria-labelledby="board-title">
-      <h2 id="board-title" class="visually-hidden">Start and sit board</h2>
-
-      <div class="controls" role="toolbar" aria-label="Filter players">
-        <div class="seg" role="radiogroup" aria-label="Position">
-          <template x-for="pos in positions" :key="pos">
-            <button type="button" class="seg__btn" role="radio"
-              :aria-checked="position === pos"
-              @click="position = pos">
-              <span x-text="pos"></span>
-              <span class="seg__count" x-text="countFor(pos)"></span>
-            </button>
-          </template>
-        </div>
-
-        <div class="seg seg--verdict" role="radiogroup" aria-label="Verdict">
-          <button type="button" class="seg__btn" role="radio" :aria-checked="verdict === 'start'" @click="verdict = 'start'">Starts</button>
-          <button type="button" class="seg__btn" role="radio" :aria-checked="verdict === 'sit'" @click="verdict = 'sit'">Sits</button>
-          <button type="button" class="seg__btn" role="radio" :aria-checked="verdict === 'all'" @click="verdict = 'all'">All</button>
-        </div>
-
-        <label class="search">
-          <span class="visually-hidden">Search players or teams</span>
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="search" placeholder="Player or team" x-model.debounce.150ms="query" />
-        </label>
-      </div>
-
-      <template x-for="group in groups" :key="group.key">
-        <div class="tier">
-          <div class="tier__head">
-            <h3 class="tier__title" x-text="group.title"></h3>
-            <p class="tier__sub" x-text="group.sub"></p>
-          </div>
-          <ul class="cards">
-            <template x-for="p in group.players" :key="p.name">
-              <li class="card" :class="`card--${p.verdict}`">
-                <div class="card__top">
-                  <span class="card__pos" x-text="p.pos"></span>
-                  <span class="card__id">
-                    <span class="card__name" x-text="p.name"></span>
-                    <span class="card__match" x-text="matchLabel(p)"></span>
-                  </span>
-                  <span class="card__verdict" x-text="p.verdict === 'start' ? 'Start' : 'Sit'"></span>
-                </div>
-                <p class="card__headline" x-text="p.headline"></p>
-                <p class="card__note" x-text="p.note"></p>
-                <ul class="card__tags">
-                  <template x-for="t in p.tags" :key="t"><li x-text="t"></li></template>
-                </ul>
+          <ol class="podium" aria-label="Top starts at each position">
+            <template x-for="p in podium" :key="p.name">
+              <li class="podium__item">
+                <span class="podium__pos" x-text="p.pos"></span>
+                <span class="podium__name" x-text="p.name"></span>
+                <span class="podium__match" x-text="matchLabel(p)"></span>
               </li>
+            </template>
+          </ol>
+        </div>
+      </section>
+
+      <section class="board wrap" aria-labelledby="board-title">
+        <h2 id="board-title" class="visually-hidden">Start and sit board</h2>
+
+        <div class="controls" role="toolbar" aria-label="Filter players">
+          <div class="seg" role="radiogroup" aria-label="Position">
+            <template x-for="pos in positions" :key="pos">
+              <button type="button" class="seg__btn" role="radio"
+                :aria-checked="position === pos"
+                @click="position = pos">
+                <span x-text="pos"></span>
+                <span class="seg__count" x-text="countFor(pos)"></span>
+              </button>
+            </template>
+          </div>
+
+          <div class="seg seg--verdict" role="radiogroup" aria-label="Verdict">
+            <button type="button" class="seg__btn" role="radio" :aria-checked="verdict === 'start'" @click="verdict = 'start'">Starts</button>
+            <button type="button" class="seg__btn" role="radio" :aria-checked="verdict === 'sit'" @click="verdict = 'sit'">Sits</button>
+            <button type="button" class="seg__btn" role="radio" :aria-checked="verdict === 'all'" @click="verdict = 'all'">All</button>
+          </div>
+
+          <label class="search">
+            <span class="visually-hidden">Search players or teams</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" placeholder="Player or team" x-model.debounce.150ms="query" />
+          </label>
+        </div>
+
+        <template x-for="group in groups" :key="group.key">
+          <div class="tier">
+            <div class="tier__head">
+              <h3 class="tier__title" x-text="group.title"></h3>
+              <p class="tier__sub" x-text="group.sub"></p>
+            </div>
+            <ul class="cards">
+              <template x-for="p in group.players" :key="p.name">
+                <li class="card" :class="`card--${p.verdict}`">
+                  <div class="card__top">
+                    <span class="card__pos" x-text="p.pos"></span>
+                    <span class="card__id">
+                      <span class="card__name" x-text="p.name"></span>
+                      <span class="card__match" x-text="matchLabel(p)"></span>
+                    </span>
+                    <span class="card__verdict" x-text="p.verdict === 'start' ? 'Start' : 'Sit'"></span>
+                  </div>
+                  <p class="card__headline" x-text="p.headline"></p>
+                  <p class="card__note" x-text="p.note"></p>
+                  <ul class="card__tags">
+                    <template x-for="t in p.tags" :key="t"><li x-text="t"></li></template>
+                  </ul>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </template>
+
+        <div class="empty" x-show="groups.length === 0" x-cloak>
+          <p class="empty__title">No players match that filter</p>
+          <p>Try a different position or clear the search.</p>
+          <button type="button" class="btn" @click="reset()">Reset filters</button>
+        </div>
+      </section>
+
+      <section class="notes wrap" aria-labelledby="notes-title">
+        <div>
+          <h2 id="notes-title" class="notes__title">How to read this</h2>
+          <dl class="legend">
+            <div><dt>Lock</dt><dd>Start them in any format and don't second-guess it.</dd></div>
+            <div><dt>Confident start</dt><dd>A good matchup or strong role makes them a clear starter this week.</dd></div>
+            <div><dt>Flex &amp; streamers</dt><dd>Matchup-driven plays to fill a flex spot or cover a bye.</dd></div>
+            <div><dt>Sits</dt><dd>Bench them if you have a comparable option. Stars are rarely full sits.</dd></div>
+          </dl>
+          <p class="disclaimer">
+            These picks come from rankings published before the week's games and don't account for later news. Check injury reports and inactives before kickoff.
+          </p>
+        </div>
+        <div>
+          <h2 class="notes__title">Sources</h2>
+          <ul class="sources">
+            <template x-for="s in sources" :key="s.url">
+              <li><a :href="s.url" target="_blank" rel="noopener" x-text="s.label"></a></li>
             </template>
           </ul>
         </div>
-      </template>
+      </section>
+    </div>
 
-      <div class="empty" x-show="groups.length === 0" x-cloak>
-        <p class="empty__title">No players match that filter</p>
-        <p>Try a different position or clear the search.</p>
-        <button type="button" class="btn" @click="reset()">Reset filters</button>
-      </div>
-    </section>
+    <!-- ================= WAIVER WIRE ================= -->
+    <div x-show="view === 'waivers'" x-cloak>
+      <section class="hero">
+        <div class="wrap">
+          <p class="hero__kicker" x-text="`Waiver wire · After week ${waiverWeek.after}`"></p>
+          <h1 class="hero__title">Who to pick up for the stretch run</h1>
+          <p class="hero__lede">
+            Rest-of-season ratings for the most-recommended free agents. Each player is rated on role,
+            schedule and upside, then given an overall score and a suggested FAAB bid.
+          </p>
 
-    <section class="notes wrap" aria-labelledby="notes-title">
-      <div>
-        <h2 id="notes-title" class="notes__title">How to read this</h2>
-        <dl class="legend">
-          <div><dt>Lock</dt><dd>Start them in any format and don't second-guess it.</dd></div>
-          <div><dt>Confident start</dt><dd>A good matchup or strong role makes them a clear starter this week.</dd></div>
-          <div><dt>Flex &amp; streamers</dt><dd>Matchup-driven plays to fill a flex spot or cover a bye.</dd></div>
-          <div><dt>Sits</dt><dd>Bench them if you have a comparable option. Stars are rarely full sits.</dd></div>
-        </dl>
-        <p class="disclaimer">
-          These picks come from rankings published before the week's games and don't account for later news. Check injury reports and inactives before kickoff.
-        </p>
-      </div>
-      <div>
-        <h2 class="notes__title">Sources</h2>
-        <ul class="sources">
-          <template x-for="s in sources" :key="s.url">
-            <li><a :href="s.url" target="_blank" rel="noopener" x-text="s.label"></a></li>
-          </template>
-        </ul>
-      </div>
-    </section>
+          <ol class="podium" aria-label="Best available at each position">
+            <template x-for="p in waiverPodium" :key="p.name">
+              <li class="podium__item">
+                <span class="podium__pos" x-text="`Best ${p.pos}`"></span>
+                <span class="podium__name" x-text="p.name"></span>
+                <span class="podium__match" x-text="`${p.team} · ${p.ovr} OVR`"></span>
+              </li>
+            </template>
+          </ol>
+        </div>
+      </section>
+
+      <section class="board wrap" aria-labelledby="waivers-title">
+        <h2 id="waivers-title" class="visually-hidden">Waiver wire ratings</h2>
+
+        <div class="controls" role="toolbar" aria-label="Filter waiver players">
+          <div class="seg" role="radiogroup" aria-label="Position">
+            <template x-for="pos in positions" :key="pos">
+              <button type="button" class="seg__btn" role="radio"
+                :aria-checked="wPosition === pos"
+                @click="wPosition = pos">
+                <span x-text="pos"></span>
+                <span class="seg__count" x-text="waiverCount(pos)"></span>
+              </button>
+            </template>
+          </div>
+
+          <label class="search">
+            <span class="visually-hidden">Search players or teams</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" placeholder="Player or team" x-model.debounce.150ms="wQuery" />
+          </label>
+        </div>
+
+        <template x-for="group in waiverGroups" :key="group.key">
+          <div class="tier">
+            <div class="tier__head">
+              <h3 class="tier__title" x-text="group.title"></h3>
+              <p class="tier__sub" x-text="group.sub"></p>
+            </div>
+            <ul class="cards">
+              <template x-for="p in group.players" :key="p.name">
+                <li class="card wcard" :class="`wcard--${group.key}`">
+                  <div class="card__top">
+                    <span class="card__pos" x-text="p.pos"></span>
+                    <span class="card__id">
+                      <span class="card__name" x-text="p.name"></span>
+                      <span class="card__match" x-text="`${p.team} · ${termLabel(p)}`"></span>
+                    </span>
+                    <span class="ovr" :aria-label="`Overall rating ${p.ovr}`">
+                      <span class="ovr__num" x-text="p.ovr"></span>
+                      <span class="ovr__label" aria-hidden="true">OVR</span>
+                    </span>
+                  </div>
+
+                  <div class="stars" role="img" :aria-label="`${p.stars} out of 5 stars`">
+                    <template x-for="i in 5" :key="i">
+                      <span class="star" :style="`--fill: ${starFill(p, i - 1) * 100}%`"></span>
+                    </template>
+                  </div>
+
+                  <p class="card__headline" x-text="p.headline"></p>
+                  <p class="card__note" x-text="p.note"></p>
+
+                  <dl class="attrs">
+                    <template x-for="a in attrs(p)" :key="a.key">
+                      <div class="attr">
+                        <dt x-text="a.label"></dt>
+                        <dd :aria-label="`${a.value} out of 5`">
+                          <template x-for="n in 5" :key="n">
+                            <span class="pip" :class="n <= a.value && 'pip--on'"></span>
+                          </template>
+                        </dd>
+                      </div>
+                    </template>
+                  </dl>
+
+                  <dl class="wstats">
+                    <div><dt>FAAB</dt><dd x-text="p.faab"></dd></div>
+                    <div><dt>Rostered</dt><dd x-text="p.rostered"></dd></div>
+                  </dl>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </template>
+
+        <div class="empty" x-show="waiverGroups.length === 0" x-cloak>
+          <p class="empty__title">No players match that filter</p>
+          <p>Try a different position or clear the search.</p>
+          <button type="button" class="btn" @click="resetWaivers()">Reset filters</button>
+        </div>
+      </section>
+
+      <section class="notes wrap" aria-labelledby="wnotes-title">
+        <div>
+          <h2 id="wnotes-title" class="notes__title">How the ratings work</h2>
+          <dl class="legend">
+            <div><dt>Role</dt><dd>How secure their snaps and touches are. Counts the most toward the overall rating.</dd></div>
+            <div><dt>Sched</dt><dd>How friendly their remaining matchups are. 3 pips means neutral or not flagged.</dd></div>
+            <div><dt>Upside</dt><dd>How big their ceiling is in a given week if things break right.</dd></div>
+            <div><dt>OVR &amp; stars</dt><dd>The three ratings combined on a 20–100 scale. Every 20 points is one star.</dd></div>
+            <div><dt>FAAB</dt><dd>Suggested bid on a $100 budget. Ranges span what our sources recommended.</dd></div>
+          </dl>
+          <p class="disclaimer">
+            Ratings are our read of rankings published Dec 1, before Week 13 games, so they don't account for later news.
+            Rostered percentages vary by platform. Check your league before you bid.
+          </p>
+        </div>
+        <div>
+          <h2 class="notes__title">Sources</h2>
+          <ul class="sources">
+            <template x-for="s in waiverSources" :key="s.url">
+              <li><a :href="s.url" target="_blank" rel="noopener" x-text="s.label"></a></li>
+            </template>
+          </ul>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="footer wrap">
