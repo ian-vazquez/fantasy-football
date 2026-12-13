@@ -10,6 +10,21 @@ const TIER_COPY = {
   },
 };
 
+// Team colors: [primary, text color on primary]. Used to tint each player card.
+const TEAM_COLORS = {
+  ARI: ["#97233F", "#FFFFFF"], ATL: ["#A71930", "#FFFFFF"], BAL: ["#241773", "#FFFFFF"],
+  BUF: ["#00338D", "#FFFFFF"], CAR: ["#0085CA", "#FFFFFF"], CHI: ["#0B162A", "#C83803"],
+  CIN: ["#FB4F14", "#000000"], CLE: ["#311D00", "#FF3C00"], DAL: ["#003594", "#FFFFFF"],
+  DEN: ["#FB4F14", "#002244"], DET: ["#0076B6", "#FFFFFF"], GB: ["#203731", "#FFB612"],
+  HOU: ["#03202F", "#FFFFFF"], IND: ["#002C5F", "#FFFFFF"], JAX: ["#006778", "#D7A22A"],
+  KC: ["#E31837", "#FFB81C"], LV: ["#000000", "#A5ACAF"], LAC: ["#0080C6", "#FFC20E"],
+  LAR: ["#003594", "#FFD100"], MIA: ["#008E97", "#FFFFFF"], MIN: ["#4F2683", "#FFC62F"],
+  NE: ["#002244", "#FFFFFF"], NO: ["#101820", "#D3BC8D"], NYG: ["#0B2265", "#FFFFFF"],
+  NYJ: ["#125740", "#FFFFFF"], PHI: ["#004C54", "#FFFFFF"], PIT: ["#101820", "#FFB612"],
+  SF: ["#AA0000", "#FFFFFF"], SEA: ["#002244", "#69BE28"], TB: ["#D50A0A", "#FFFFFF"],
+  TEN: ["#0C2340", "#4B92DB"], WAS: ["#5A1414", "#FFB612"],
+};
+
 const POS_ORDER = ["QB", "RB", "WR", "TE"];
 
 // Waiver tiers, by overall rating (highest first).
@@ -158,6 +173,11 @@ function board() {
         (pos === "All" || p.pos === pos) &&
         (this.verdict === "all" || p.verdict === this.verdict)
       ).length;
+    },
+
+    teamStyle(p) {
+      const c = TEAM_COLORS[p.team];
+      return c ? `--team: ${c[0]}; --team-ink: ${c[1]}` : "";
     },
 
     matchLabel(p) {

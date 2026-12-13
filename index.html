@@ -95,7 +95,7 @@
             </div>
             <ul class="cards">
               <template x-for="p in group.players" :key="p.name">
-                <li class="card" :class="`card--${p.verdict}`">
+                <li class="card" :class="`card--${p.verdict}`" :style="teamStyle(p)">
                   <div class="card__top">
                     <span class="card__pos" x-text="p.pos"></span>
                     <span class="card__id">
@@ -199,7 +199,7 @@
             </div>
             <ul class="cards">
               <template x-for="p in group.players" :key="p.name">
-                <li class="card wcard" :class="`wcard--${group.key}`">
+                <li class="card wcard" :class="`wcard--${group.key}`" :style="teamStyle(p)">
                   <div class="card__top">
                     <span class="card__pos" x-text="p.pos"></span>
                     <span class="card__id">

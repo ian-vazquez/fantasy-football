@@ -189,6 +189,9 @@ button { font: inherit; color: inherit; }
   padding: 16px 18px;
 }
 .card--sit { border-top-color: var(--sit); }
+/* Team color: left edge and position badge. */
+.card { border-left-color: var(--team, var(--ink)); }
+.card .card__pos { background: var(--team, var(--ink)); color: var(--team-ink, var(--paper)); }
 .card__top {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
 }
